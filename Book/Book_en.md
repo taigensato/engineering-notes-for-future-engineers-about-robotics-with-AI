@@ -1,6 +1,11 @@
 ---
+"How can we design human-friendly robots without overly relying on computational resources?" — This is the central question of this book. Inspired by a mentor who taught me to design safe and lightweight systems, I spent my retirement exploring how far I could go using just an inexpensive tablet in front of me. Through brainstorming with an AI (Gemini), I organized these notes by combining control theory, optimization methods, and computer science. I am neither a researcher nor an expert, but I would greatly appreciate your peer review and hope you find these notes helpful.
+
+The foundational idea, which is also presented as a design challenge in this book, is documented on the following GitHub repository:
+
+https://github.com/taigensato/-Emotion-Tabu-Edge-Biped-Autonomous-Night-Escort-Robot-Architecture-2-AI-
+---
 title: "Chapter 0 Preface: Engineering as a Baton, and Observing Humans"
-free: false
 ---
 
 ## 0.1 Respect for the Wisdom of Our Predecessors and the Responsibility of Those Who Inherit It
