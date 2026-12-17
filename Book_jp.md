@@ -1,8 +1,11 @@
+【計算資源に過度に頼らず、人に優しいロボットを設計するには、どうすればいいか？】というのが、本書の課題設定です。安全で軽量なものを設計せよと恩師から薫陶を受けたエンジニアが引退後、目の前の安価なタブレットでどこまでやれそうか、AI(Gemini)とも壁打ちしながら、制御理論・最適化手法・コンピュータサイエンスを組み合わせて、整理したものです。研究者でも、専門家でもありませんが、査読頂き、参考になれば幸いです。
+　本書でも、設計課題として載せている、ベースとなったアイデアは、以下のGitHubで記載しています。 
+　https://github.com/taigensato/-Emotion-Tabu-Edge-Biped-Autonomous-Night-Escort-Robot-Architecture-2-AI-
+
 # engineering-notes-for-future-engineers-about-robotics-with-AI
 Engineering Notes From A Retired Engineer To Future Ones — Lightweight robotics math, domain of validity,退職したエンジニアが次世代へ贈る、現実を裏切らないための工学数理と決定論的安全枠（NumPy/SymPyのみ） and deterministic safety cages in pure NumPy/SymPy
 ---
 title: "第0章 まえがき：バトンとしての工学と、人間観察"
-free: false
 ---
 
 ## 0.1 先人の英知への敬意と、受け継ぐ者の責任
