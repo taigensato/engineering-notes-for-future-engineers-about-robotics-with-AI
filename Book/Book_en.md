@@ -2367,7 +2367,150 @@ for _ in range(100000):
 
 print(f"Safety-cage breaches across 100,000 adversarial AI & boundary attacks: {violations} (complete defense verified)")
 ```
+"How can we design human-friendly robots without overly relying on computational resources?" — This is the central question of this book. Inspired by a mentor who taught me to design safe and lightweight systems, I spent my retirement exploring how far I could go using just an inexpensive tablet in front of me. Through brainstorming with an AI (Gemini), I organized these notes by combining control theory, optimization methods, and computer science. I am neither a researcher nor an expert, but I would greatly appreciate your peer review and hope you find these notes helpful.
 
+The foundational idea, which is also presented as a design challenge in this book, is documented on the following GitHub repository:
+
+[https://github.com/taigensato/-Emotion-Tabu-Edge-Biped-Autonomous-Night-Escort-Robot-Architecture-2-AI-](https://github.com/taigensato/-Emotion-Tabu-Edge-Biped-Autonomous-Night-Escort-Robot-Architecture-2-AI-)
+
+# Chapter 0 Preface: Engineering as a Baton, and Observing Humans
+
+## 0.1 Respect for the Wisdom of Our Predecessors and the Responsibility of Those Who Inherit It
+
+The calculus, linear algebra, and control theory we use every day are the crystallization of centuries of blood and sweat by those who came before us. Because Newton and Leibniz created the language to describe motion, Euler and Lagrange refined it, and Lyapunov established the criteria for stability, we can now move robots and launch rockets with just a few lines of code.
+
+The equations of our predecessors are beautiful. However, between "an equation being beautiful" and "a real machine operating safely," there flows a deep, dark river. In textbook exercises, friction is zero, sensors have no noise, computation speed is infinitely fast, and angles are cleanly continuous between $-\pi$ and $\pi$. In the real world, however, cables tangle, motors heat up, and sensors suddenly spit out anomalous values.
+
+Passing the baton received from our predecessors to the next generation without dropping it does not mean simply memorizing formulas and applying them. It means seeing through *"What part of reality was discarded to construct this equation?"* and building a design (a safety cage) that allows the system to stop safely without hurting anyone when reality betrays the equation's assumptions.
+
+## 0.2 The Habit of Sanity-Checking to Avoid "Copy-Paste" Engineering
+
+Today, we live in an era where AI can generate plausible-looking equations and polished control code in seconds. Yet, if just one sign in the generated code is flipped, or if a single line guarding against division by zero is missing, real hardware turns into a weapon.
+
+Throughout this book, every chapter pairs a **rigorous theoretical derivation (proof)** with its **failure conditions (Domain of Validity)**. Whenever you look at an equation, get into the habit of questioning the following three things first:
+
+1. **Do the units (dimensions) match?** Are you directly adding meters ($\mathrm{m}$) and radians ($\mathrm{rad}$)? In an abstract space where units disappear, do you know the sensitivity scaling factors?
+2. **What happens at the boundaries (limits and singularities)?** How does the system behave when a denominator becomes zero, when an angle wraps around $\pm\pi$, or when computation delay exceeds its limit?
+3. **Do humans and the environment behave as assumed?** Users do not operate machines according to the manual. Floors are not flat, and unknown obstacles always appear.
+
+## 0.3 Tragedies Born in the Gap Between Mathematical Models and Human Operation
+
+Engineering accidents do not happen purely from hardware failures. Many of the most painful and instructive tragedies occur in the gap between *"the ideal human assumed by the mathematical model"* and *"the real human acting in panic or complacency."*
+
+### 1. Tug-of-War Between "Well-Intentioned Auto-Correction" and Human Panic (Control Conflict)
+* **Assumption of the model:** "Sensor values are accurate, and the system always steers to stabilize the vehicle/aircraft. The human trusts and assists the system."
+* **Real-world tragedy:** Due to a faulty or iced-over angle-of-attack sensor, the system mistakenly judged that the aircraft was stalling and repeatedly triggered automatic control to pitch the nose down forcefully. Terrified of crashing into the ground, the pilot pulled the control stick back desperately, but the mathematical model treated this as a "pilot error (disturbance)" and output an even stronger nose-down force.
+* **Lesson:** When a human and a system fight over the same control surface (actuator), unless the math explicitly incorporates *who holds override authority* and *when the system must step back (fail-safe)* during anomalies, the more advanced the control theory, the more effectively it drives the human toward death.
+
+### 2. Reversing and Runaways Caused by "Mode Illusion" (Interface Disconnect)
+* **Assumption of the model:** "If state variable `mode` is A, go forward; if B, go backward. Since it is displayed on the screen (UI), the operator obviously understands it."
+* **Real-world tragedy:** In electronically controlled gear shifters or medical radiation therapy consoles, the operator pressed the input hard while firmly believing they were in a safe verification mode (or forward gear). In reality, the device was in a different mode and began behaving in the exact opposite way intended (sudden reversing or over-irradiation). When panicked, humans rarely suspect their own perception is wrong; they assume "the output isn't enough," push even harder, and amplify the tragedy.
+* **Lesson:** State transitions that ignore human cognitive limits are lethal. Physical separation of operating feel and hard limits (a deterministic safety cage) that detect and block panic inputs are indispensable.
+
+### 3. Boundary Breakthrough Caused by "Overconfidence in Safety Devices" (Risk Homeostasis)
+* **Assumption of the model:** "As long as we stay inside the tire's friction circle (grip limit), the car turns and stops exactly according to the control law."
+* **Real-world tragedy:** Because electronic stability control is so remarkably good, the driver fails to notice that the road is icy (the friction coefficient $\mu$ has dropped drastically) and enters a curve at their usual speed. The moment they cross the absolute physical limit (outside the friction circle) by even a millimeter, the electronic control that had been working flawlessly suddenly loses authority, leaving the human hurtling into a wall at an unrecoverable speed.
+* **Lesson:** A mathematical model performing "flawlessly right up to the limit" does not necessarily mean it is safe. Designs that warn the human well before reaching the Domain of Validity and gradually degrade performance (graceful degradation) are what protect humans from the cliff of physical laws.
+
+## 0.4 How to Read This Book: The "Abstraction Ladder" of Variable $\mathbf{e}$ and an Engineer's Duty
+
+To connect undergraduate liberal arts mathematics, computer science, physics, optimization, and the limits of probability with a single thread, this book tells its story around one unified symbol: the state variable $\mathbf{e}$. While keeping the same control and optimization backbone, the meaning of $\mathbf{e}$ is progressively abstracted across the parts:
+
+* **Part 1 (Chapters 1–3): Securing Your Footing [Beginner: $\mathbf{e}$ = Physical Variables]**
+  After proving the failure conditions of calculus/linear algebra and the finite precision and time delays of computers, we first treat $\mathbf{e}$ as visible physical quantities: position and angle errors ($\mathrm{m}, \mathrm{rad}$). Holding tightly onto the lifeline of physical units, we solidify the foundations of potential fields (Lyapunov functions) and singularity avoidance via "Tanden-origin spherical coordinates."
+* **Part 2 (Chapters 4–7): Coming to Terms with Reality [Intermediate: $\mathbf{e}$ = States, Errors, and Penalties]**
+  We learn the "Dual Tabu Potential Field" and $L_2$ limiting to escape local minima, lifting $\mathbf{e}$ into a "dimensionless composite state and penalty space." Furthermore, we confront the limits of probability and AI—out-of-distribution (OOD) inputs and one-shot reality—and build the algebraic structure of a deterministic safety cage that binds uncertain AI inference 100% from the outside.
+* **Part 3 (Chapters 8–9 & Appendix): Seeing the Whole Picture [Advanced: $\mathbf{e}$ = Policy Space & Temperament]**
+  Finally, $\mathbf{e}$ ascends into a "policy-space / temperament vector" governing the blending of multiple motion policies and behavioral tendencies. Here, the lifeline of physical units is completely detached, so we verify the closed-loop stability of the entire system using Hadamard-product sensitivity analysis and the Small-Gain Theorem, leading into case studies for robots and walking-assist devices.
+
+Creating brilliant algorithms and human-like behaviors (policies) is where an engineer shows their skill. However, no matter how clever a policy may be, ensuring through mathematics and physics that the system hurts no one in situations the designer never anticipated (out-of-design scenarios) is the non-negotiable duty of an engineer.
+
+---
+
+# Part 1: Securing Your Footing
+
+> Beginner: $\mathbf{e}$ = Physical Variables ($\mathrm{m}, \mathrm{rad}$)
+
+# Chapter 1 Why Linear Algebra and Calculus Can Describe Reality (And Where They Lie)
+
+## 1.1 Derivation of Local Linearization (Taylor Expansion) and Proof of Failure for "Higher-Order Remainder Terms"
+
+Every real-world physical system (robot joint torque, air resistance, friction, the restoring force of a pendulum) is nonlinear. The **Taylor expansion** is our sole weapon for reducing these nonlinearities into linear algebra (matrix operations) that we can solve by hand or on a microcontroller.
+
+### 1.1.1 Derivation of Linear Approximation via Taylor Expansion
+
+Let $\mathbf{e} = \mathbf{x} - \mathbf{x}_0$ (units: $\mathrm{m}, \mathrm{rad}$) be the physical error vector measured from an equilibrium point (or target state) $\mathbf{x}_0 \in \mathbb{R}^n$. Assuming a scalar function $f(\mathbf{x})$ is sufficiently smooth ($C^3$ class) in the neighborhood of $\mathbf{x}_0$, we introduce a one-dimensional parameter $s \in [0, 1]$ and define an auxiliary function $g(s)$ along the straight line connecting $\mathbf{x}_0$ to $\mathbf{x}_0 + \mathbf{e}$:
+
+$$g(s) = f(\mathbf{x}_0 + s\mathbf{e})$$
+
+Applying the single-variable Taylor's theorem to $g(s)$ around $s = 0$ and substituting $s = 1$ yields:
+
+$$g(1) = g(0) + g'(0) + \frac{1}{2}g''(0) + \frac{1}{6}g'''(\xi) \quad (0 < \xi < 1)$$
+
+Here, each component of $\mathbf{x}(s) = \mathbf{x}_0 + s\mathbf{e}$ is $x_i(s) = x_{0,i} + s e_i$, so $\frac{dx_i}{ds} = e_i$. Computing $g'(s)$ using the multivariable chain rule:
+
+$$g'(s) = \sum_{i=1}^n \frac{\partial f(\mathbf{x}_0 + s\mathbf{e})}{\partial x_i} \frac{dx_i}{ds} = \sum_{i=1}^n \frac{\partial f(\mathbf{x}_0 + s\mathbf{e})}{\partial x_i} e_i = \nabla f(\mathbf{x}_0 + s\mathbf{e})^T \mathbf{e}$$
+
+Differentiating once more with respect to $s$, we obtain the second derivative $g''(s)$:
+
+$$\begin{aligned} g''(s) &= \frac{d}{ds} \left( \sum_{i=1}^n \frac{\partial f(\mathbf{x}_0 + s\mathbf{e})}{\partial x_i} e_i \right) \\ &= \sum_{i=1}^n \left( \sum_{j=1}^n \frac{\partial^2 f(\mathbf{x}_0 + s\mathbf{e})}{\partial x_j \partial x_i} \frac{dx_j}{ds} \right) e_i \\ &= \sum_{i=1}^n \sum_{j=1}^n \frac{\partial^2 f(\mathbf{x}_0 + s\mathbf{e})}{\partial x_i \partial x_j} e_i e_j \\ &= \mathbf{e}^T H(\mathbf{x}_0 + s\mathbf{e}) \mathbf{e} \end{aligned}$$
+
+Here, $H(\mathbf{x})$ is the Hessian matrix whose $(i, j)$-entry is $\frac{\partial^2 f}{\partial x_i \partial x_j}$ (by Schwarz's theorem under the $C^3$ assumption, $H$ is symmetric). Substituting $s = 0$, noting $g(1) = f(\mathbf{x}_0 + \mathbf{e})$ and $g(0) = f(\mathbf{x}_0)$, and defining the third- and higher-order remainder as $R_3(\mathbf{e}) = \frac{1}{6}g'''(\xi)$, we derive the multivariable Taylor expansion:
+
+$$f(\mathbf{x}_0 + \mathbf{e}) = f(\mathbf{x}_0) + \nabla f(\mathbf{x}_0)^T \mathbf{e} + \frac{1}{2}\mathbf{e}^T H(\mathbf{x}_0) \mathbf{e} + R_3(\mathbf{e})$$
+
+For a vector-valued function $\mathbf{f}: \mathbb{R}^n \to \mathbb{R}^m$, applying this first-order approximation to each component $f_k(\mathbf{x})$ ($k = 1, \dots, m$) and stacking them gives the linear approximation using the Jacobian matrix $J(\mathbf{x}_0) = \left.\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right\vert{}_{\mathbf{x}=\mathbf{x}_0}$:
+
+$$\mathbf{f}(\mathbf{x}_0 + \mathbf{e}) - \mathbf{f}(\mathbf{x}_0) \approx J(\mathbf{x}_0)\mathbf{e}$$
+
+### 1.1.2 Proof of Failure Conditions (Domain of Validity)
+
+* **Theory:** If the target system is sufficiently smooth ($C^3$ class) and the physical error $\Vert\mathbf{e}\Vert$ is sufficiently small, the quadratic and higher-order curvature terms (the Hessian $H$) can be ignored, and the world can be described as a linear map via the matrix $J$.
+* **Derivation of Failure Conditions:** First, as a case where the premise itself collapses, crossing a corner or step (a non-differentiable discontinuity) such as a contact collision surface or an `if-else` branch in code invalidates the Taylor expansion itself, causing local linearization to fail immediately (the remedy for this is covered in Part 2, Section 7.1).
+
+  With that noted, consider a scalar function (or each component of a vector-valued function) where the function is smooth. If a multidimensional vector $\mathbf{e}$ mixes different physical units such as $\mathrm{m}$ and $\mathrm{rad}$, the Euclidean norm $\Vert\mathbf{e}\Vert$ cannot be defined directly; we therefore assume it is normalized (made dimensionless) by dividing by representative lengths or angles. We also use the spectral norm $\Vert H(\mathbf{x}_0)\Vert_2$ (for a symmetric matrix, the maximum absolute value of its eigenvalues).
+
+  By the Cauchy–Schwarz inequality, $\vert\nabla f(\mathbf{x}_0)^T \mathbf{e}\vert \le \Vert\nabla f(\mathbf{x}_0)\Vert\Vert\mathbf{e}\Vert$, and by the definition of the spectral norm, $\left\vert\frac{1}{2}\mathbf{e}^T H(\mathbf{x}_0)\mathbf{e}\right\vert \le \frac{1}{2}\Vert H(\mathbf{x}_0)\Vert_2\Vert\mathbf{e}\Vert^2$. As a rule of thumb for when the linear approximation holds, we solve for the limiting radius $r_{\text{linear}}$ (*note: this "radius" is the norm magnitude in error space, not necessarily a physical length $\mathrm{m}$; for an angular system its unit is $\mathrm{rad}$*) where the two upper bounds become equal, assuming $\Vert H(\mathbf{x}_0)\Vert_2 > 0$:
+
+$$\Vert\nabla f(\mathbf{x}_0)\Vert \Vert\mathbf{e}\Vert = \frac{1}{2}\Vert H(\mathbf{x}_0)\Vert_2 \Vert\mathbf{e}\Vert^2 \implies r_{\text{linear}} = \frac{2\Vert\nabla f(\mathbf{x}_0)\Vert}{\Vert H(\mathbf{x}_0)\Vert_2}$$
+
+As a concrete example, consider the restoring force function of a simple pendulum, $f(\theta) = \sin\theta$:
+1. Around $\theta_0 = 0$, the first derivative is $f'(0) = \cos 0 = 1$ and the second derivative is $f''(0) = -\sin 0 = 0$. The quadratic term vanishes, leaving the cubic term $-\frac{1}{6}\theta^3$ dominant (since the denominator of $r_{\text{linear}}$ is zero, we must compare against the cubic term instead).
+2. On the other hand, around a tilted operating point $\theta_0 = \frac{\pi}{4} \approx 0.785\text{ rad}$,
+   $$f'\left(\frac{\pi}{4}\right) = \cos\frac{\pi}{4} = \frac{\sqrt{2}}{2}, \qquad f''\left(\frac{\pi}{4}\right) = -\sin\frac{\pi}{4} = -\frac{\sqrt{2}}{2}$$
+   so the effective radius obtained by comparing against the quadratic term is:
+   $$r_{\text{linear}} = \frac{2 \cdot \frac{\sqrt{2}}{2}}{\frac{\sqrt{2}}{2}} = 2.0\text{ rad}$$
+
+However, there is **a trap here that a field engineer must never overlook**. Just $r_{\text{sign}} = \frac{\pi}{2} - \frac{\pi}{4} = \frac{\pi}{4} \approx 0.785\text{ rad}$ beyond $\theta_0 = \frac{\pi}{4} \approx 0.785\text{ rad}$, crossing $\theta = \frac{\pi}{2} \approx 1.571\text{ rad}$ flips the sign of the true gradient $f'(\theta) = \cos\theta$ itself from positive to negative.
+For example, in an inverse problem tracking a target output $f_d$ with $f(\theta) = \sin\theta$ (using Jacobian-transpose / gradient feedback $u = -K J(\theta_0)^T (f(\theta) - f_d)$), if you overconfidently assume "half of $r_{\text{linear}} = 2.0\text{ rad}$ ($1.0\text{ rad}$) should be safe" and allow motion up to $\theta = 0.785 + 1.0 = 1.785\text{ rad}$, the positive gradient $J(\theta_0) > 0$ believed by the linear model conflicts with the true negative gradient $f'(\theta) < 0$. The control law then acts in the **opposite direction (positive feedback)** and runs away instead of returning to the target.
+
+* **Remedy:** Treat $r_{\text{linear}}$ strictly as a "local guideline comparing against the quadratic term," and always check the distance $r_{\text{sign}}$ to the boundary (critical point) where higher-order terms flip the gradient's sign. Then, restrict the norm of the target error $\Vert\mathbf{e}\Vert$ passed to the linear controller to less than half of $\min(r_{\text{linear}}, r_{\text{sign}})$ (by inserting a reference governor that moves the target value in small steps).
+
+### 1.1.3 Sanity-Check Code: Linearization Failure and Gradient Inversion of a Simple Pendulum (NumPy Only)
+
+```python
+import numpy as np
+
+print("=== 1.1 Linearization Failure and Gradient Inversion of f(theta)=sin(theta) ===")
+theta0 = np.pi / 4          # Reference point: 45 deg (~0.785 rad)
+f0 = np.sin(theta0)
+J0 = np.cos(theta0)         # Gradient believed by the linear model (+0.707)
+
+# Compare true value, linear approximation, and true gradient as error e [rad] grows
+for e in [0.1, 0.5, np.pi / 4, 1.0]:
+    theta = theta0 + e
+    true_val = np.sin(theta)
+    linear_approx = f0 + J0 * e
+    true_grad = np.cos(theta)
+    if abs(true_grad) < 1e-12:
+        warning = " <-- Critical point (zero gradient!)"
+    elif true_grad < 0:
+        warning = " <-- Gradient inversion (runaway via positive feedback!)"
+    else:
+        warning = ""
+    print(f"Error e={e:5.3f} rad (theta={np.degrees(theta):5.1f} deg) | "
+          f"True={true_val:6.3f}, Linear={linear_approx:6.3f} | "
+          f"True grad={true_grad:6.3f}{warning}")
 ---
 
 *Engineering Notes From A Retired Engineer To Future Ones — Mathematics That Never Betrays Reality*
